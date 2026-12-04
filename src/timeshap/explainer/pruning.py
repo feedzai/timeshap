@@ -113,6 +113,9 @@ def prune_given_data(data: pd.DataFrame,
     int
     """
     data = data[data['Coalition'] == 'Sum of contribution of events \u2264 t']
+    # t = 0 is the whole sequence: pruning there would drop every event. Like `temp_coalition_pruning`,
+    # a sequence whose total contribution is within the tolerance prunes down to its last event instead.
+    data = data[data['t (event index)'] < 0]
     if tolerance == 0:
         # to filter float unprecision out
         tolerance = 0.00000000001

@@ -43,6 +43,19 @@ def test_pruning_on_the_fly_matches_precomputed_pruning(sequences, explain_all):
     pd.testing.assert_frame_equal(on_the_fly, precomputed)
 
 
+@pytest.mark.parametrize("explain_all", [event_explain_all, feat_explain_all])
+def test_sequence_scored_like_the_baseline_keeps_its_last_event(sequences, explain_all):
+    # the whole sequence contributes nothing, so no pruning point is allowed to remove every event
+    def constant_model(x):
+        return np.full((x.shape[0], 1), 0.5)
+
+    explanation_dict = {"rs": 1, "nsamples": 100, "tol": [0.05]}
+    on_the_fly = explain_all(constant_model, sequences, explanation_dict, None, BASELINE)
+    precomputed = explain_all(constant_model, sequences, explanation_dict,
+                              prune_all(constant_model, sequences, {"tol": 0.05}, BASELINE), BASELINE)
+    pd.testing.assert_frame_equal(on_the_fly, precomputed)
+
+
 def test_event_explanations_group_unused_events(sequences):
     events = event_explain_all(model, sequences, {"rs": 1, "nsamples": 100, "tol": [0.05]}, None, BASELINE)
     for _, entity_events in events.groupby("Entity"):
