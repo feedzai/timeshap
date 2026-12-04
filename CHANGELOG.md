@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `global_report`, `event_explain_all` and `feat_explain_all` no longer fail with "Pruning idx must be smaller than the
+  sequence length" when a sequence scores within the pruning tolerance of the baseline. Precomputed pruning now keeps the
+  last event of such a sequence, as pruning on the fly already did. Pruning indexes that worked before do not change.
+
 ## 1.0.5
 
 TimeSHAP installs and runs again with current versions of shap, numpy, pandas,
